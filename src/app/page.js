@@ -1,69 +1,135 @@
-import Image from "next/image";
+"use client";
 
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { portfolioData } from "@/data/portfolio-content";
+import AppIcon from "@/components/AppIcon";
+import Dock from "@/components/Dock";
+import AppContainer from "@/components/apps/AppContainer";
+import { Wifi } from "lucide-react";
+
+/**
+ * iOS Home Screen
+ * Phase 4 – State Management & Shared Layout Morphing
+ *
+ * Coordinates activeApp state, AnimatePresence transitions,
+ * and seamless full-screen app expansion.
+ */
 export default function Home() {
+  const [activeApp, setActiveApp] = useState(null);
+  const [currentTime, setCurrentTime] = useState("9:41");
+
+  // Update time live based on visitor's local region/timezone
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      const formatted = now
+        .toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit",
+        })
+        .replace(/\s*(AM|PM|am|pm)/i, "");
+
+      setCurrentTime(formatted);
+    };
+
+    updateTime();
+    const timer = setInterval(updateTime, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Filter apps for the main home screen grid
+  const gridApps = portfolioData.apps.filter((app) => app.dock === false);
+
+  const handleAppClick = (app) => {
+    if (app.type === "internal") {
+      setActiveApp(app);
+    }
+  };
+
+  const handleCloseApp = () => {
+    setActiveApp(null);
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="relative flex h-full w-full flex-col justify-between overflow-hidden text-white select-none">
+      {/* ── Background Home Screen Grid & UI Layer (Blurs when app is active) ── */}
+      <motion.div
+        animate={{
+          scale: activeApp ? 0.93 : 1,
+          filter: activeApp ? "blur(14px) brightness(0.6)" : "blur(0px) brightness(1)",
+          opacity: activeApp ? 0.4 : 1,
+        }}
+        transition={{ type: "spring", stiffness: 350, damping: 30 }}
+        className="flex h-full w-full flex-col justify-between overflow-hidden"
+      >
+        {/* ── System Status Bar (Top) ────────────────────────────────────────── */}
+        <header
+          aria-label="Status Bar"
+          className="relative z-30 flex items-center justify-between px-6 pt-3 text-xs font-semibold tracking-wide text-white/90 drop-shadow-sm"
+        >
+          {/* Live Regional Clock */}
+          <span className="font-semibold text-[13px] tracking-tight tabular-nums">
+            {currentTime}
+          </span>
+
+          {/* Dynamic Island Spacer Region (Center) */}
+          <div className="h-5 w-24" aria-hidden="true" />
+
+          {/* Network & Battery Status Icons */}
+          <div className="flex items-center gap-1.5 text-[11px]">
+            <span className="text-[10px] font-bold tracking-tight">5G</span>
+            <Wifi className="h-3.5 w-3.5" strokeWidth={2.5} />
+            <div className="flex items-center gap-0.5">
+              <div className="h-3 w-5.5 rounded-[4px] border border-white/80 p-[1.5px]">
+                <div className="h-full w-full rounded-[2px] bg-white" />
+              </div>
+              <div className="h-1.5 w-[1.5px] rounded-r-[1px] bg-white/80" />
+            </div>
+          </div>
+        </header>
+
+        {/* ── Main App Grid (Center) ─────────────────────────────────────────── */}
+        <section
+          aria-label="App Grid"
+          className="flex-1 px-4 pt-5 sm:pt-7"
+        >
+          <div className="grid grid-cols-4 gap-x-4 gap-y-6 justify-items-center">
+            {gridApps.map((app) => (
+              <AppIcon
+                key={app.id}
+                app={app}
+                isDock={false}
+                showLabel={true}
+                onClick={handleAppClick}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* ── Bottom Section: Frosted Glass Dock & Home Indicator ────────────── */}
+        <footer className="relative z-30 flex flex-col items-center pb-1">
+          <Dock onAppClick={handleAppClick} />
+
+          {/* iOS Home Indicator Pill */}
+          <div
+            aria-hidden="true"
+            className="mx-auto mt-1 mb-0.5 h-1 w-32 rounded-full bg-white/60 shadow-sm"
+          />
+        </footer>
+      </motion.div>
+
+      {/* ── Active App Overlay (Framer Motion Shared Layout Morphing) ──────── */}
+      <AnimatePresence>
+        {activeApp && (
+          <AppContainer app={activeApp} closeApp={handleCloseApp} />
+        )}
+      </AnimatePresence>
+    </main>
   );
 }
+
+
+
+
+
