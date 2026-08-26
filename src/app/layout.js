@@ -25,12 +25,12 @@ const geistMono = Geist_Mono({
 
 /* ─── SEO Metadata ─────────────────────────────────────────────────────────── */
 export const metadata = {
-  title: "Uzair – iOS Portfolio",
+  title: "Uzair's–Portfolio",
   description:
     "Full-stack & AI engineer portfolio disguised as an interactive iPhone home screen. Built with Next.js, Framer Motion, and Tailwind CSS.",
   keywords: ["portfolio", "iOS", "Next.js", "Framer Motion", "full-stack", "AI"],
   openGraph: {
-    title: "Uzair – iOS Portfolio",
+    title: "Uzair's–Portfolio",
     description:
       "An interactive iOS-style developer portfolio built with Next.js and Framer Motion.",
     type: "website",
