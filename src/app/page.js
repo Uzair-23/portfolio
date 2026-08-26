@@ -53,15 +53,15 @@ export default function Home() {
 
   return (
     <main className="relative flex h-full w-full flex-col justify-between overflow-hidden text-white select-none">
-      {/* ── Background Home Screen Grid & UI Layer (Blurs when app is active) ── */}
+      {/* ── Background Home Screen Grid & UI Layer (Dims when app is active) ── */}
       <motion.div
         animate={{
-          scale: activeApp ? 0.93 : 1,
-          filter: activeApp ? "blur(14px) brightness(0.6)" : "blur(0px) brightness(1)",
-          opacity: activeApp ? 0.4 : 1,
+          scale: activeApp ? 0.94 : 1,
+          opacity: activeApp ? 0.3 : 1,
         }}
-        transition={{ type: "spring", stiffness: 350, damping: 30 }}
+        transition={{ type: "spring", stiffness: 300, damping: 30, mass: 0.8 }}
         className="flex h-full w-full flex-col justify-between overflow-hidden"
+        style={{ willChange: "transform, opacity" }}
       >
         {/* ── System Status Bar (Top) ────────────────────────────────────────── */}
         <header

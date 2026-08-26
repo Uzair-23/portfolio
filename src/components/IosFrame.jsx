@@ -23,16 +23,10 @@ import React from "react";
  */
 export default function IosFrame({ children }) {
   return (
-    <div className="flex h-screen w-screen items-center justify-center overflow-hidden bg-neutral-950 p-2 sm:p-4">
+    <div className="flex min-h-[100dvh] w-full items-center justify-center overflow-hidden bg-neutral-950 p-0 md:p-4">
       {/* Hardware Wrapper */}
       <div
-        className={[
-          "relative flex items-center justify-center",
-          /* Mobile Viewport (<768px): Fills 100vw x 100dvh */
-          "h-full w-full max-h-[100dvh]",
-          /* Desktop / Tablet (≥768px): Realistic 6.5" iPhone aspect ratio (374/666) */
-          "md:h-[min(780px,92vh)] md:w-auto md:aspect-[374/666]",
-        ].join(" ")}
+        className="relative flex h-[100dvh] w-full items-center justify-center md:h-[min(780px,92vh)] md:w-auto md:aspect-[374/666]"
       >
         {/* iPhone Frame Bezel & Button Overlay (Desktop Only) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -40,19 +34,12 @@ export default function IosFrame({ children }) {
           src="/iphone-frame.png"
           alt="iPhone Frame"
           aria-hidden="true"
-          className="absolute inset-0 hidden h-full w-full object-contain pointer-events-none z-20 md:block select-none drop-shadow-2xl"
+          className="absolute inset-0 hidden md:block h-full w-full object-contain pointer-events-none z-20 select-none drop-shadow-2xl"
         />
 
         {/* Screen Canvas (Active Screen Area inside the Bezel) */}
         <div
-          className={[
-            "relative h-full w-full overflow-hidden",
-            /* Desktop Insets: Matches transparent inner screen cutout of iphone-frame.png */
-            "md:absolute md:top-[3.9%] md:bottom-[3.9%] md:left-[9.1%] md:right-[9.1%] md:h-auto md:w-auto",
-            /* Inner screen corner radius matching realistic bezel curve */
-            "md:rounded-[34px]",
-          ].join(" ")}
-          style={{ zIndex: 10 }}
+          className="absolute inset-0 z-10 h-full w-full overflow-hidden rounded-none md:top-[3.9%] md:bottom-[3.9%] md:left-[9.1%] md:right-[9.1%] md:h-auto md:w-auto md:rounded-[34px]"
         >
           {/* Background Video — strictly contained inside the screen canvas */}
           <video
@@ -74,3 +61,4 @@ export default function IosFrame({ children }) {
     </div>
   );
 }
+

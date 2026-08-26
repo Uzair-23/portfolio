@@ -18,6 +18,11 @@ const BRAND_SVG_FALLBACKS = {
 };
 
 /**
+ * iOS Spring Physics — physically weighty, native-feeling transitions.
+ */
+const iosSpring = { type: "spring", stiffness: 300, damping: 30, mass: 0.8 };
+
+/**
  * AppIcon Component
  *
  * Implements the authentic iOS Squircle icon with micro-interactions,
@@ -84,12 +89,10 @@ export default function AppIcon({
   };
 
   /**
-   * Visual Squircle Shape with layoutId for Shared Layout Morphing
+   * Visual Squircle Shape
    */
   const IconVisual = (
-    <motion.div
-      layoutId={type === "internal" ? `app-window-${id}` : undefined}
-      transition={{ type: "spring", stiffness: 350, damping: 30 }}
+    <div
       className={[
         "relative flex items-center justify-center select-none overflow-hidden",
         /* iOS Squircle Geometry (Dock items slightly more compact to fit 4 apps comfortably) */
@@ -103,7 +106,7 @@ export default function AppIcon({
       ].join(" ")}
     >
       {renderIconGraphic()}
-    </motion.div>
+    </div>
   );
 
   /**
@@ -117,10 +120,12 @@ export default function AppIcon({
 
   const motionProps = {
     whileHover: isDock ? { scale: 1.1, y: -4 } : { scale: 1.05 },
-    whileTap: { scale: 0.92 },
-    transition: { type: "spring", stiffness: 400, damping: 25 },
+    whileTap: { scale: 0.92, filter: "brightness(0.8)" },
+    transition: iosSpring,
+    /* touch-action: manipulation eliminates the 300ms tap delay on mobile */
+    style: { touchAction: "manipulation" },
     className:
-      "group flex flex-col items-center justify-center outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-white/50 rounded-xl"
+      "relative z-20 group flex flex-col items-center justify-center outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-white/50 rounded-xl"
   };
 
   if (type === "external") {
@@ -141,8 +146,10 @@ export default function AppIcon({
   return (
     <motion.button
       type="button"
-      onClick={() => onClick && onClick(app)}
+      layoutId={app.id}
       aria-label={name}
+      /* onTap is Framer Motion's cross-platform tap handler — works on mouse AND touch */
+      onTap={() => onClick && onClick(app)}
       {...motionProps}
     >
       {IconVisual}
@@ -150,6 +157,9 @@ export default function AppIcon({
     </motion.button>
   );
 }
+
+
+
 
 
 
